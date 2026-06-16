@@ -1,0 +1,258 @@
+{
+  "lastUpdated": "2026-06-16",
+  "nextId": 9,
+  "columns": {
+    "todo": [
+      {
+        "id": 1,
+        "title": "Design onboarding flow",
+        "assignee": "Priya Mehta",
+        "priority": "high",
+        "due": "2026-06-20",
+        "comments": [],
+        "delayReason": "",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-06-15T09:00:00"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Dashboard analytics charts",
+        "assignee": "Kiran Rao",
+        "priority": "med",
+        "due": "2026-06-10",
+        "comments": [
+          "Chart library chosen: Recharts"
+        ],
+        "delayReason": "Data pipeline not ready",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-06-02T09:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "inprog",
+            "timestamp": "2026-06-05T14:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "inprog",
+            "col": "todo",
+            "timestamp": "2026-06-16 07:09:22"
+          }
+        ]
+      }
+    ],
+    "inprog": [
+      {
+        "id": 4,
+        "title": "Implement auth module",
+        "assignee": "Sneha Patel",
+        "priority": "high",
+        "due": "2026-06-05",
+        "comments": [
+          "Waiting for backend API spec to be finalized."
+        ],
+        "delayReason": "Backend spec delayed by vendor",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-06-01T10:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "inprog",
+            "timestamp": "2026-06-03T11:00:00"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Set up CI pipeline",
+        "assignee": "Rohan Das",
+        "priority": "low",
+        "due": "2026-06-18",
+        "comments": [],
+        "delayReason": "",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-06-15T09:10:00"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "inprog",
+            "timestamp": "2026-06-16 06:55:13"
+          },
+          {
+            "action": "moved",
+            "from": "inprog",
+            "col": "todo",
+            "timestamp": "2026-06-16 06:55:24"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "inprog",
+            "timestamp": "2026-06-16 06:59:07"
+          },
+          {
+            "action": "moved",
+            "from": "inprog",
+            "col": "todo",
+            "timestamp": "2026-06-16 06:59:09"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "inprog",
+            "timestamp": "2026-06-16 07:07:58"
+          }
+        ]
+      }
+    ],
+    "done": [
+      {
+        "id": 6,
+        "title": "Database schema design",
+        "assignee": "Priya Mehta",
+        "priority": "high",
+        "due": "2026-06-01",
+        "comments": [
+          "Schema reviewed and approved by lead."
+        ],
+        "delayReason": "",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-05-25T09:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "inprog",
+            "timestamp": "2026-05-26T10:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "inprog",
+            "col": "done",
+            "timestamp": "2026-06-01T17:00:00"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "User research interviews",
+        "assignee": "Arjun Sharma",
+        "priority": "low",
+        "due": "2026-05-28",
+        "comments": [],
+        "delayReason": "",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-05-20T09:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "done",
+            "timestamp": "2026-05-28T16:00:00"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Write API documentation",
+        "assignee": "Arjun Sharma",
+        "priority": "med",
+        "due": "2026-07-01",
+        "comments": [],
+        "delayReason": "",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-06-15T09:05:00"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "done",
+            "timestamp": "2026-06-16 07:08:21"
+          },
+          {
+            "action": "moved",
+            "from": "done",
+            "col": "todo",
+            "timestamp": "2026-06-16 07:08:26"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "done",
+            "timestamp": "2026-06-16 07:08:58"
+          },
+          {
+            "action": "moved",
+            "from": "done",
+            "col": "inprog",
+            "timestamp": "2026-06-16 07:09:02"
+          },
+          {
+            "action": "moved",
+            "from": "inprog",
+            "col": "done",
+            "timestamp": "2026-06-16 07:09:13"
+          }
+        ]
+      }
+    ],
+    "onhold": [
+      {
+        "id": 8,
+        "title": "Mobile app beta release",
+        "assignee": "Rohan Das",
+        "priority": "med",
+        "due": "2026-06-08",
+        "comments": [
+          "Blocked on QA sign-off"
+        ],
+        "delayReason": "QA team resource crunch",
+        "history": [
+          {
+            "action": "created",
+            "col": "todo",
+            "timestamp": "2026-06-01T09:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "todo",
+            "col": "inprog",
+            "timestamp": "2026-06-04T10:00:00"
+          },
+          {
+            "action": "moved",
+            "from": "inprog",
+            "col": "onhold",
+            "timestamp": "2026-06-08T09:00:00"
+          }
+        ]
+      }
+    ]
+  }
+}

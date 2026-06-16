@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Employee Task Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f5f7;color:#1a1a2e;min-height:100vh}
+:root{
+  --bg:#f4f5f7;--surface:#fff;--surface2:#f0f2f5;--border:#e2e6ea;
+  --text:#1a1a2e;--text2:#5a6270;--text3:#9aa0ab;
+  --blue:#2563eb;--blue-light:#dbeafe;--blue-dark:#1d4ed8;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --green:#16a34a;--green-light:#dcfce7;
+  --pink:#db2777;--pink-light:#fce7f3;
+  --red:#dc2626;--red-light:#fee2e2;
+  --radius:8px;--radius-lg:12px;
+}
+header{background:#fff;border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;gap:12px}
+header h1{font-size:17px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;white-space:nowrap}
+header h1 i{color:var(--blue);font-size:20px}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stats-bar{display:flex;gap:6px;flex-wrap:wrap}
+.stat{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;border:1px solid}
+.stat.todo{background:var(--blue-light);color:#1d4ed8;border-color:#bfdbfe}
+.stat.inprog{background:var(--amber-light);color:#92400e;border-color:#fde68a}
+.stat.done{background:var(--green-light);color:#166534;border-color:#bbf7d0}
+.stat.onhold{background:var(--pink-light);color:#9d174d;border-color:#fbcfe8}
+.hdr-btns{display:flex;gap:6px}
+.add-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer}
+.add-btn:hover{background:var(--blue-dark)}
+.hist-btn,.save-btn,.load-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:inherit;border:1px solid var(--border)}
+.hist-btn{background:#fff;color:var(--text2)}.hist-btn:hover{background:var(--surface2)}
+.save-btn{background:#f0fdf4;color:#166534;border-color:#bbf7d0}.save-btn:hover{background:#dcfce7}
+.load-btn{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}.load-btn:hover{background:#dbeafe}
+.server-badge{display:flex;align-items:center;gap:5px;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;border:1px solid}
+.server-badge.on{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.server-badge.off{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.on{background:#16a34a}.dot.off{background:#d97706}
+main{padding:1.5rem}
+.mode-bar{border-radius:var(--radius);padding:10px 14px;font-size:12px;display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.mode-bar.server{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.mode-bar.manual{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.col{background:var(--surface2);border-radius:var(--radius-lg);border:1px solid var(--border);padding:12px;min-height:420px}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid}
+.todo .col-header{border-color:#bfdbfe}.inprog .col-header{border-color:#fde68a}
+.done .col-header{border-color:#bbf7d0}.onhold .col-header{border-color:#fbcfe8}
+.col-label{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.col-dot{width:9px;height:9px;border-radius:50%}
+.todo .col-dot{background:var(--blue)}.inprog .col-dot{background:var(--amber)}
+.done .col-dot{background:var(--green)}.onhold .col-dot{background:var(--pink)}
+.count-badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;background:#fff;border:1px solid var(--border);color:var(--text2)}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:11px 12px;margin-bottom:9px;cursor:grab;transition:box-shadow .15s}
+.card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}.card:active{cursor:grabbing}
+.card.dragging{opacity:.4}.card.overdue{border-left:3px solid var(--red)}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px;line-height:1.4}
+.card-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.avatar{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.av-blue{background:#dbeafe;color:#1d4ed8}.av-purple{background:#ede9fe;color:#5b21b6}
+.av-teal{background:#ccfbf1;color:#0f766e}.av-amber{background:#fef3c7;color:#92400e}
+.av-pink{background:#fce7f3;color:#9d174d}
+.assignee-name{font-size:11px;color:var(--text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prio{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600}
+.prio.high{background:#fee2e2;color:#991b1b}.prio.med{background:#fef3c7;color:#92400e}.prio.low{background:#dcfce7;color:#166534}
+.overdue-pill{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;background:#fee2e2;color:#991b1b;display:flex;align-items:center;gap:3px}
+/* Stage dates strip on card */
+.card-stages{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.stage-chip{display:flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid;font-weight:500;white-space:nowrap}
+.sc-todo{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.sc-inprog{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.sc-done{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.sc-onhold{background:#fdf2f8;color:#9d174d;border-color:#fbcfe8}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid var(--border);margin-top:4px}
+.due{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:3px}
+.due.late{color:var(--red)}
+.card-btns{display:flex;gap:3px}
+.icon-btn{border:none;background:transparent;cursor:pointer;color:var(--text3);padding:3px 5px;border-radius:5px;font-size:13px;display:flex;align-items:center;gap:2px;line-height:1}
+.icon-btn:hover{background:var(--surface2);color:var(--text2)}
+.cmt-count{font-size:10px;color:var(--text3)}
+.add-card-btn{width:100%;padding:7px;border:1px dashed var(--border);background:transparent;color:var(--text3);font-size:12px;cursor:pointer;border-radius:var(--radius);text-align:left;display:flex;align-items:center;gap:5px;margin-top:4px;transition:all .15s}
+.add-card-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.empty{text-align:center;color:var(--text3);font-size:12px;padding:2rem 0;line-height:2}
+.empty i{font-size:28px;display:block;opacity:.4}
+.col.drag-over{border:2px dashed var(--blue);background:#eff6ff}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:13px;display:flex;align-items:center;gap:8px;z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}.toast.ok{background:#166534}.toast.err{background:#991b1b}
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,20,40,.45);z-index:100;align-items:center;justify-content:center}
+.overlay.active{display:flex}
+.modal{background:#fff;border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.5rem;width:420px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-head h3{font-size:16px;font-weight:600;color:var(--text)}
+.close-btn{border:none;background:transparent;cursor:pointer;color:var(--text2);padding:4px;border-radius:5px;font-size:18px;line-height:1}
+.close-btn:hover{background:var(--surface2)}
+label{font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--text);background:#fff;margin-bottom:12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+textarea{resize:vertical;min-height:58px}
+.delay-box{background:#fff5f5;border:1px solid #fecaca;border-radius:var(--radius);padding:10px 12px;margin-bottom:12px}
+.delay-box .dh{font-size:12px;font-weight:600;color:#991b1b;display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.modal-btns button{padding:8px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid var(--border)}
+.btn-sec{background:#fff;color:var(--text2)}.btn-sec:hover{background:var(--surface2)}
+.btn-pri{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-pri:hover{background:var(--blue-dark)}
+.btn-danger{background:#fff5f5;color:#991b1b;border-color:#fecaca}.btn-danger:hover{background:#fee2e2}
+.fields{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+.field-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.field-row:last-child{border-bottom:none}
+.field-row .fl{color:var(--text2)}
+.section-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+/* Stage timeline in detail modal */
+.stage-timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.stage-box{border-radius:var(--radius);padding:9px 10px;border:1px solid;position:relative}
+.stage-box.active{box-shadow:0 0 0 2px currentColor}
+.stage-box .sb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.stage-box .sb-date{font-size:11px;font-weight:500;line-height:1.4}
+.stage-box .sb-time{font-size:10px;opacity:.75;margin-top:1px}
+.stage-box .sb-pending{font-size:11px;opacity:.45;font-style:italic}
+.sb-todo{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.sb-inprog{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.sb-done{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.sb-onhold{background:#fdf2f8;border-color:#fbcfe8;color:#9d174d}
+.comment-item{background:var(--surface2);border-radius:var(--radius);padding:9px 11px;margin-bottom:6px;font-size:12px;color:var(--text);line-height:1.5}
+.comment-footer{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text3)}
+.rm-btn{border:none;background:transparent;color:var(--text3);cursor:pointer;font-size:11px;font-family:inherit}
+.rm-btn:hover{color:var(--red)}
+.cmt-row{display:flex;gap:6px;margin-top:6px}
+.cmt-row textarea{flex:1;margin:0;min-height:38px;font-size:12px}
+.cmt-row button{padding:6px 12px;border-radius:var(--radius);border:1px solid var(--border);background:#fff;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap;color:var(--text)}
+.cmt-row button:hover{background:var(--surface2)}
+.no-cmt{font-size:12px;color:var(--text3);padding:4px 0}
+/* history modal */
+.hist-modal{width:520px}
+.hist-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.hist-item:last-child{border-bottom:none}
+.hist-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.h-created{background:#dbeafe;color:#1d4ed8}.h-moved{background:#fef3c7;color:#92400e}
+.h-comment{background:#dcfce7;color:#166534}.h-delay{background:#fee2e2;color:#991b1b}
+.h-deleted{background:#f3e8ff;color:#6b21a8}
+.hist-info{flex:1}
+.hist-title{font-weight:600;color:var(--text);margin-bottom:2px}
+.hist-sub{color:var(--text2);line-height:1.4}
+.hist-time{font-size:11px;color:var(--text3);margin-top:2px}
+.hist-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.htab{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:12px;cursor:pointer;color:var(--text2)}
+.htab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.no-hist{text-align:center;color:var(--text3);padding:2rem 0;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><i class="ti ti-layout-kanban"></i> Employee Task Tracker</h1>
+  <div class="header-right">
+    <div class="stats-bar" id="stats-bar"></div>
+    <div id="server-badge" class="server-badge off"><span class="dot off"></span> Server offline</div>
+    <div class="hdr-btns">
+      <button class="hist-btn" onclick="openHistory()"><i class="ti ti-history"></i> History</button>
+      <button class="load-btn" onclick="triggerLoad()"><i class="ti ti-upload"></i> Load JSON</button>
+      <button class="save-btn" onclick="manualSave()"><i class="ti ti-download"></i> Save JSON</button>
+      <button class="add-btn" onclick="openAdd()"><i class="ti ti-plus"></i> Add task</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="mode-bar" class="mode-bar manual">
+    <i class="ti ti-info-circle" style="font-size:15px;flex-shrink:0"></i>
+    <span id="mode-text">Manual mode — run <code>python kanban_server.py</code> for auto-save, or click <strong>Save JSON</strong> after each session.</span>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+
+<input type="file" id="json-file-input" accept=".json" style="display:none" onchange="loadFromFile(event)"/>
+
+<!-- Add Modal -->
+<div class="overlay" id="add-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3>New task</h3><button class="close-btn" onclick="closeAdd()"><i class="ti ti-x"></i></button></div>
+    <label>Task title *</label><input id="f-title" type="text" placeholder="e.g. Design login screen"/>
+    <label>Assignee</label><input id="f-assignee" type="text" placeholder="Employee name"/>
+    <label>Priority</label>
+    <select id="f-priority"><option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option></select>
+    <label>Due date</label><input id="f-due" type="date"/>
+    <label>Column</label>
+    <select id="f-col"><option value="todo">To do</option><option value="inprog">In progress</option><option value="done">Done</option><option value="onhold">On hold</option></select>
+    <label>Comment (optional)</label><textarea id="f-comment" placeholder="Add a note or comment..."></textarea>
+    <div class="delay-box" id="delay-add" style="display:none">
+      <div class="dh"><i class="ti ti-alert-triangle"></i> Due date has passed — delay reason required</div>
+      <label style="color:#991b1b">Reason for delay</label>
+      <textarea id="f-delay" placeholder="e.g. Waiting for client approval..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="closeAdd()">Cancel</button>
+      <button class="btn-pri" onclick="saveCard()">Save task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay" id="detail-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="d-title"></h3><button class="close-btn" onclick="closeDetail()"><i class="ti ti-x"></i></button></div>
+
+    <!-- Basic info -->
+    <div class="fields">
+      <div class="field-row"><span class="fl">Assignee</span><span id="d-assignee"></span></div>
+      <div class="field-row"><span class="fl">Priority</span><span id="d-priority"></span></div>
+      <div class="field-row"><span class="fl">Current status</span><span id="d-status"></span></div>
+      <div class="field-row"><span class="fl">Due date</span><span id="d-due"></span></div>
+    </div>
+
+    <!-- Stage timeline -->
+    <div class="section-label" style="margin-bottom:8px">
+      <i class="ti ti-timeline" style="font-size:13px"></i> Stage dates
+    </div>
+    <div class="stage-timeline" id="d-stage-timeline"></div>
+
+    <!-- Delay -->
+    <div class="delay-box" id="d-delay-box" style="display:none;margin-bottom:14px">
+      <div class="dh"><i class="ti ti-alert-triangle"></i> Task is overdue</div>
+      <div id="d-delay-text" style="font-size:12px;color:#991b1b;line-height:1.5;margin-bottom:8px"></div>
+      <div id="d-delay-edit" style="display:none">
+        <textarea id="d-delay-input" style="font-size:12px;margin-bottom:6px"></textarea>
+        <button onclick="saveDelay()" style="padding:5px 12px;border-radius:6px;border:1px solid #fecaca;background:#fee2e2;color:#991b1b;cursor:pointer;font-size:12px;font-family:inherit">Save reason</button>
+      </div>
+      <button onclick="toggleDelayEdit()" style="border:none;background:transparent;color:#991b1b;font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline">Edit reason</button>
+    </div>
+
+    <!-- Comments -->
+    <div style="margin-bottom:14px">
+      <div class="section-label"><i class="ti ti-message" style="font-size:13px"></i> Comments</div>
+      <div id="d-comments"></div>
+      <div class="cmt-row"><textarea id="d-new-cmt" placeholder="Add a comment..."></textarea><button onclick="addComment()">Post</button></div>
+    </div>
+
+    <!-- Task history log -->
+    <div style="margin-bottom:14px">
+      <div class="section-label"><i class="ti ti-history" style="font-size:13px"></i> Activity log</div>
+      <div id="d-task-history"></div>
+    </div>
+
+    <div class="modal-btns" style="border-top:1px solid var(--border);padding-top:12px">
+      <button class="btn-danger" onclick="deleteCard()"><i class="ti ti-trash" style="font-size:13px;vertical-align:-1px"></i> Delete</button>
+      <button class="btn-sec" onclick="closeDetail()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="overlay" id="history-overlay">
+  <div class="modal hist-modal">
+    <div class="modal-head">
+      <h3><i class="ti ti-history" style="font-size:16px;vertical-align:-2px;margin-right:6px"></i>Full activity history</h3>
+      <button class="close-btn" onclick="closeHistory()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="hist-storage-info" style="font-size:12px;padding:8px 12px;border-radius:var(--radius);margin-bottom:12px;border:1px solid"></div>
+    <div class="hist-tabs" id="hist-tabs"></div>
+    <div id="hist-list" style="max-height:420px;overflow-y:auto"></div>
+    <div class="modal-btns" style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+      <button class="btn-sec" onclick="exportHistoryCSV()"><i class="ti ti-file-export" style="font-size:13px;vertical-align:-1px"></i> Export CSV</button>
+      <button class="btn-sec" onclick="closeHistory()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLS=[{id:'todo',label:'To do'},{id:'inprog',label:'In progress'},{id:'done',label:'Done'},{id:'onhold',label:'On hold'}];
+const AVCLASSES=['av-blue','av-purple','av-teal','av-amber','av-pink'];
+const API='http://localhost:8765';
+const todayStr=()=>new Date().toISOString().split('T')[0];
+const nowISO=()=>new Date().toISOString().replace('T',' ').slice(0,19);
+const fmtDate=d=>{if(!d)return '—';const[y,m,dd]=d.split('-');return `${dd}/${m}/${y}`};
+const fmtDateShort=ts=>{if(!ts)return null;const d=new Date(ts);return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})};
+const fmtTime=ts=>{if(!ts)return '';const d=new Date(ts);return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
+const fmtTS=ts=>{if(!ts)return '';return fmtDateShort(ts)+' '+fmtTime(ts)};
+const isOverdue=(d,col)=>d&&d<todayStr()&&col!=='done';
+const initials=n=>n.trim().split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?';
+const avClass=n=>AVCLASSES[Math.abs([...n].reduce((a,c)=>a+c.charCodeAt(0),0))%AVCLASSES.length];
+const colLabel=id=>COLS.find(c=>c.id===id)?.label||id;
+const prioLabel=p=>p==='high'?'High':p==='med'?'Medium':'Low';
+
+// Extract the first timestamp a card entered each column from its history
+function getStageDates(card){
+  const dates={todo:null,inprog:null,done:null,onhold:null};
+  if(!card.history)return dates;
+  card.history.forEach(h=>{
+    if(h.action==='created'&&dates[h.col]===null) dates[h.col]=h.timestamp;
+    if(h.action==='moved'&&dates[h.col]===null)   dates[h.col]=h.timestamp;
+  });
+  return dates;
+}
+
+let data={columns:{todo:[],inprog:[],done:[],onhold:[]},nextId:1,lastUpdated:todayStr()};
+let globalHistory=[];
+let activeId=null,activeCol=null,dragCard=null,histFilter='all';
+let serverOnline=false;
+
+// ─── Seed ───
+const SEED={nextId:9,lastUpdated:todayStr(),columns:{
+  todo:[
+    {id:1,title:'Design onboarding flow',assignee:'Priya Mehta',priority:'high',due:'2026-06-20',comments:[],delayReason:'',
+     history:[{action:'created',col:'todo',timestamp:'2026-06-15T09:00:00'}]},
+    {id:2,title:'Write API documentation',assignee:'Arjun Sharma',priority:'med',due:'2026-07-01',comments:[],delayReason:'',
+     history:[{action:'created',col:'todo',timestamp:'2026-06-15T09:05:00'}]},
+    {id:3,title:'Set up CI pipeline',assignee:'Rohan Das',priority:'low',due:'2026-06-18',comments:[],delayReason:'',
+     history:[{action:'created',col:'todo',timestamp:'2026-06-15T09:10:00'}]}
+  ],
+  inprog:[
+    {id:4,title:'Implement auth module',assignee:'Sneha Patel',priority:'high',due:'2026-06-05',comments:['Waiting for backend API spec.'],delayReason:'Backend spec delayed by vendor',
+     history:[{action:'created',col:'todo',timestamp:'2026-06-01T10:00:00'},{action:'moved',from:'todo',col:'inprog',timestamp:'2026-06-03T11:00:00'}]},
+    {id:5,title:'Dashboard analytics charts',assignee:'Kiran Rao',priority:'med',due:'2026-06-10',comments:['Chart library: Recharts'],delayReason:'Data pipeline not ready',
+     history:[{action:'created',col:'todo',timestamp:'2026-06-02T09:00:00'},{action:'moved',from:'todo',col:'inprog',timestamp:'2026-06-05T14:00:00'}]}
+  ],
+  done:[
+    {id:6,title:'Database schema design',assignee:'Priya Mehta',priority:'high',due:'2026-06-01',comments:['Approved by lead.'],delayReason:'',
+     history:[{action:'created',col:'todo',timestamp:'2026-05-25T09:00:00'},{action:'moved',from:'todo',col:'inprog',timestamp:'2026-05-26T10:00:00'},{action:'moved',from:'inprog',col:'done',timestamp:'2026-06-01T17:00:00'}]},
+    {id:7,title:'User research interviews',assignee:'Arjun Sharma',priority:'low',due:'2026-05-28',comments:[],delayReason:'',
+     history:[{action:'created',col:'todo',timestamp:'2026-05-20T09:00:00'},{action:'moved',from:'todo',col:'done',timestamp:'2026-05-28T16:00:00'}]}
+  ],
+  onhold:[
+    {id:8,title:'Mobile app beta release',assignee:'Rohan Das',priority:'med',due:'2026-06-08',comments:['Blocked on QA sign-off'],delayReason:'QA team resource crunch',
+     history:[{action:'created',col:'todo',timestamp:'2026-06-01T09:00:00'},{action:'moved',from:'todo',col:'inprog',timestamp:'2026-06-04T10:00:00'},{action:'moved',from:'inprog',col:'onhold',timestamp:'2026-06-08T09:00:00'}]}
+  ]
+}};
+
+// ─── Server ───
+async function checkServer(){
+  try{
+    const res=await fetch(`${API}/api/load`,{signal:AbortSignal.timeout(1500)});
+    if(res.ok){
+      serverOnline=true;
+      const json=await res.json();
+      data=json;COLS.forEach(c=>{if(!data.columns[c.id])data.columns[c.id]=[]});
+      normalizeCards();rebuildGlobalHistory();render();
+      setServerBadge(true);updateModeBar(true);
+      showToast('Connected — auto-saving to kanban_data.json','ok');return;
+    }
+  }catch(e){}
+  serverOnline=false;setServerBadge(false);updateModeBar(false);
+  data=JSON.parse(JSON.stringify(SEED));rebuildGlobalHistory();render();
+}
+function setServerBadge(on){
+  const b=document.getElementById('server-badge');
+  b.className='server-badge '+(on?'on':'off');
+  b.innerHTML=`<span class="dot ${on?'on':'off'}"></span> ${on?'Server online — auto-saving':'Server offline'}`;
+}
+function updateModeBar(on){
+  document.getElementById('mode-bar').className='mode-bar '+(on?'server':'manual');
+  document.getElementById('mode-text').innerHTML=on
+    ?'<i class="ti ti-check" style="font-size:14px;margin-right:4px"></i><strong>Auto-save active</strong> — every change writes instantly to <code>kanban_data.json</code>.'
+    :'<i class="ti ti-alert-triangle" style="font-size:14px;margin-right:4px"></i><strong>Manual mode</strong> — run <code>python kanban_server.py</code> for auto-save, or click <strong>Save JSON</strong> after each session.';
+}
+
+let saveTimer=null;
+async function autoSave(){
+  if(!serverOnline)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    data.lastUpdated=todayStr();
+    try{
+      const res=await fetch(`${API}/api/save`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      if(res.ok)showToast('Saved to kanban_data.json','ok');
+      else showToast('Save failed','err');
+    }catch(e){serverOnline=false;setServerBadge(false);updateModeBar(false);showToast('Server disconnected — use Save JSON','err');}
+  },600);
+}
+function manualSave(){
+  data.lastUpdated=todayStr();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kanban_data.json';a.click();URL.revokeObjectURL(a.href);
+  showToast('kanban_data.json downloaded','ok');
+}
+function triggerLoad(){document.getElementById('json-file-input').click()}
+function loadFromFile(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const parsed=JSON.parse(ev.target.result);
+      if(!parsed.columns)throw new Error('bad');
+      data=parsed;if(!data.nextId)data.nextId=100;
+      COLS.forEach(c=>{if(!data.columns[c.id])data.columns[c.id]=[]});
+      normalizeCards();rebuildGlobalHistory();render();
+      showToast(`Loaded ${file.name}`,'ok');
+    }catch(err){showToast('Invalid JSON file','err');}
+  };
+  reader.readAsText(file);e.target.value='';
+}
+function normalizeCards(){
+  COLS.forEach(col=>{
+    (data.columns[col.id]||[]).forEach(card=>{
+      if(!card.history)card.history=[];
+      if(!card.comments)card.comments=[];
+      if(card.delayReason===undefined)card.delayReason='';
+    });
+  });
+}
+function rebuildGlobalHistory(){
+  globalHistory=[];
+  COLS.forEach(col=>{
+    (data.columns[col.id]||[]).forEach(card=>{
+      (card.history||[]).forEach(h=>{
+        globalHistory.push({...h,cardId:card.id,cardTitle:card.title,assignee:card.assignee});
+      });
+    });
+  });
+  globalHistory.sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+}
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.className='toast '+(type==='ok'?'ok':type==='err'?'err':'');
+  t.innerHTML=(type==='ok'?'<i class="ti ti-circle-check"></i>':type==='err'?'<i class="ti ti-alert-circle"></i>':'<i class="ti ti-info-circle"></i>')+' '+msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ─── Stage chips for card ───
+function renderStageChips(card,currentCol){
+  const sd=getStageDates(card);
+  const stages=[
+    {id:'todo',label:'To do',cls:'sc-todo'},
+    {id:'inprog',label:'In progress',cls:'sc-inprog'},
+    {id:'done',label:'Done',cls:'sc-done'},
+    {id:'onhold',label:'On hold',cls:'sc-onhold'}
+  ];
+  return stages
+    .filter(s=>sd[s.id])
+    .map(s=>`<span class="stage-chip ${s.cls}">
+      <i class="ti ti-calendar" style="font-size:10px"></i>
+      ${s.label}: ${fmtDateShort(sd[s.id])}
+    </span>`).join('');
+}
+
+// ─── Render board ───
+function render(){
+  const cols=data.columns;
+  document.getElementById('stats-bar').innerHTML=
+    `<span class="stat todo">${cols.todo.length} To do</span>`+
+    `<span class="stat inprog">${cols.inprog.length} In progress</span>`+
+    `<span class="stat done">${cols.done.length} Done</span>`+
+    `<span class="stat onhold">${cols.onhold.length} On hold</span>`;
+  document.getElementById('board').innerHTML='';
+  COLS.forEach(col=>{
+    const cards=cols[col.id]||[];
+    const el=document.createElement('div');
+    el.className=`col ${col.id}`;el.dataset.col=col.id;
+    el.innerHTML=`
+      <div class="col-header">
+        <span class="col-label"><span class="col-dot"></span>${col.label}</span>
+        <span class="count-badge">${cards.length}</span>
+      </div>
+      <div id="area-${col.id}">
+        ${cards.length===0?`<div class="empty"><i class="ti ti-inbox"></i>No tasks yet</div>`:''}
+        ${cards.map(c=>{
+          const od=isOverdue(c.due,col.id);
+          const chips=renderStageChips(c,col.id);
+          return `<div class="card${od?' overdue':''}" draggable="true" data-id="${c.id}" data-col="${col.id}">
+            <div class="card-title">${c.title}</div>
+            <div class="card-meta">
+              <span class="avatar ${avClass(c.assignee)}">${initials(c.assignee)}</span>
+              <span class="assignee-name">${c.assignee}</span>
+              <span class="prio ${c.priority}">${prioLabel(c.priority)}</span>
+              ${od?`<span class="overdue-pill"><i class="ti ti-alert-circle" style="font-size:10px"></i>Overdue</span>`:''}
+            </div>
+            ${chips?`<div class="card-stages">${chips}</div>`:''}
+            <div class="card-footer">
+              <span class="due${od?' late':''}"><i class="ti ti-calendar-due" style="font-size:11px"></i> Due: ${fmtDate(c.due)}</span>
+              <div class="card-btns">
+                <button class="icon-btn" onclick="openDetail(${c.id},'${col.id}')"><i class="ti ti-message" style="font-size:13px"></i><span class="cmt-count">${c.comments.length}</span></button>
+                <button class="icon-btn" onclick="openDetail(${c.id},'${col.id}')"><i class="ti ti-arrow-right" style="font-size:13px"></i></button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <button class="add-card-btn" onclick="openAdd('${col.id}')"><i class="ti ti-plus" style="font-size:13px"></i> Add task</button>
+    `;
+    document.getElementById('board').appendChild(el);
+  });
+  attachDrag();
+}
+
+function attachDrag(){
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('dragstart',e=>{
+      dragCard={id:+card.dataset.id,col:card.dataset.col};
+      setTimeout(()=>card.classList.add('dragging'),0);
+      e.dataTransfer.effectAllowed='move';
+    });
+    card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.col').forEach(col=>{
+    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drag-over')});
+    col.addEventListener('dragleave',e=>{if(!col.contains(e.relatedTarget))col.classList.remove('drag-over')});
+    col.addEventListener('drop',e=>{
+      e.preventDefault();col.classList.remove('drag-over');
+      if(!dragCard||dragCard.col===col.dataset.col)return;
+      const toCol=col.dataset.col,fromCol=dragCard.col;
+      const card=data.columns[fromCol].find(c=>c.id===dragCard.id);
+      data.columns[fromCol]=data.columns[fromCol].filter(c=>c.id!==dragCard.id);
+      const entry={action:'moved',from:fromCol,col:toCol,timestamp:nowISO()};
+      card.history.push(entry);
+      data.columns[toCol].push(card);
+      globalHistory.unshift({...entry,cardId:card.id,cardTitle:card.title,assignee:card.assignee});
+      render();autoSave();
+      showToast(`"${card.title}" → ${colLabel(toCol)}`);
+    });
+  });
+}
+
+// ─── Add card ───
+let addForCol='todo';
+function openAdd(col){
+  addForCol=col||'todo';
+  ['f-title','f-assignee','f-comment','f-delay'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-priority').value='med';
+  document.getElementById('f-due').value='';
+  document.getElementById('f-col').value=addForCol;
+  document.getElementById('delay-add').style.display='none';
+  document.getElementById('add-overlay').classList.add('active');
+  setTimeout(()=>document.getElementById('f-title').focus(),50);
+}
+function closeAdd(){document.getElementById('add-overlay').classList.remove('active')}
+document.getElementById('f-due').addEventListener('change',function(){
+  document.getElementById('delay-add').style.display=this.value&&this.value<todayStr()?'block':'none';
+});
+function saveCard(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){showToast('Please enter a task title','err');return;}
+  const assignee=document.getElementById('f-assignee').value.trim()||'Unassigned';
+  const priority=document.getElementById('f-priority').value;
+  const due=document.getElementById('f-due').value;
+  const col=document.getElementById('f-col').value;
+  const comment=document.getElementById('f-comment').value.trim();
+  const delayReason=document.getElementById('f-delay').value.trim();
+  const ts=nowISO();
+  const card={id:data.nextId++,title,assignee,priority,due,comments:comment?[comment]:[],delayReason,
+    history:[{action:'created',col,timestamp:ts}]};
+  if(comment)card.history.push({action:'comment',col,comment,timestamp:ts});
+  data.columns[col].push(card);
+  globalHistory.unshift({action:'created',col,timestamp:ts,cardId:card.id,cardTitle:title,assignee});
+  closeAdd();render();autoSave();
+  showToast(`"${title}" added to ${colLabel(col)}`,'ok');
+}
+
+// ─── Detail modal ───
+function openDetail(id,col){
+  const card=data.columns[col].find(c=>c.id===id);
+  if(!card)return;
+  activeId=id;activeCol=col;
+  document.getElementById('d-title').textContent=card.title;
+  document.getElementById('d-assignee').textContent=card.assignee;
+  document.getElementById('d-priority').innerHTML=`<span class="prio ${card.priority}">${prioLabel(card.priority)}</span>`;
+  document.getElementById('d-status').textContent=colLabel(col);
+  const od=isOverdue(card.due,col);
+  document.getElementById('d-due').innerHTML=card.due
+    ?`<span style="color:${od?'var(--red)':'inherit'}">${fmtDate(card.due)}${od?` <i class="ti ti-alert-circle" style="font-size:12px;vertical-align:-1px"></i>`:''}</span>`:'—';
+
+  // Stage timeline
+  renderStageTimeline(card,col);
+
+  // Delay
+  const dbox=document.getElementById('d-delay-box');
+  if(od){
+    dbox.style.display='block';
+    document.getElementById('d-delay-text').textContent=card.delayReason||'No reason provided yet.';
+    document.getElementById('d-delay-input').value=card.delayReason||'';
+    document.getElementById('d-delay-edit').style.display='none';
+  }else dbox.style.display='none';
+
+  renderComments(card);renderTaskHistory(card);
+  document.getElementById('d-new-cmt').value='';
+  document.getElementById('detail-overlay').classList.add('active');
+}
+function closeDetail(){document.getElementById('detail-overlay').classList.remove('active')}
+
+// ─── Stage timeline in detail ───
+function renderStageTimeline(card,currentCol){
+  const sd=getStageDates(card);
+  const stages=[
+    {id:'todo',   label:'To do',       icon:'ti-circle',        cls:'sb-todo'},
+    {id:'inprog', label:'In progress', icon:'ti-loader',        cls:'sb-inprog'},
+    {id:'done',   label:'Done',        icon:'ti-circle-check',  cls:'sb-done'},
+    {id:'onhold', label:'On hold',     icon:'ti-pause-circle',  cls:'sb-onhold'}
+  ];
+  document.getElementById('d-stage-timeline').innerHTML=stages.map(s=>{
+    const ts=sd[s.id];
+    const isActive=s.id===currentCol;
+    return `<div class="stage-box ${s.cls}${isActive?' active':''}">
+      <div class="sb-label">
+        <i class="ti ${s.icon}" style="font-size:12px"></i>${s.label}${isActive?' ●':''}
+      </div>
+      ${ts
+        ?`<div class="sb-date">${fmtDateShort(ts)}</div><div class="sb-time">${fmtTime(ts)}</div>`
+        :`<div class="sb-pending">Not reached</div>`
+      }
+    </div>`;
+  }).join('');
+}
+
+function renderComments(card){
+  const el=document.getElementById('d-comments');
+  if(!card.comments.length){el.innerHTML='<div class="no-cmt">No comments yet.</div>';return;}
+  el.innerHTML=card.comments.map((c,i)=>`<div class="comment-item"><div>${c}</div><div class="comment-footer"><span>Comment ${i+1}</span><button class="rm-btn" onclick="removeComment(${i})">Remove</button></div></div>`).join('');
+}
+
+function renderTaskHistory(card){
+  const el=document.getElementById('d-task-history');
+  if(!card.history||!card.history.length){el.innerHTML='<div class="no-cmt">No activity yet.</div>';return;}
+  el.innerHTML=[...card.history].reverse().map(h=>{
+    let icon,cls,title,sub;
+    if(h.action==='created'){icon='ti-plus';cls='h-created';title='Task created';sub=`Added to <strong>${colLabel(h.col)}</strong>`;}
+    else if(h.action==='moved'){icon='ti-arrows-right-left';cls='h-moved';title='Moved';sub=`<strong>${colLabel(h.from)}</strong> → <strong>${colLabel(h.col)}</strong>`;}
+    else if(h.action==='comment'){icon='ti-message';cls='h-comment';title='Comment added';sub=`"${(h.comment||'').slice(0,60)}${(h.comment||'').length>60?'…':''}"`;}
+    else if(h.action==='delay'){icon='ti-alert-triangle';cls='h-delay';title='Delay reason updated';sub=`"${(h.reason||'').slice(0,60)}${(h.reason||'').length>60?'…':''}"`;}
+    else{icon='ti-edit';cls='h-created';title=h.action;sub='';}
+    return `<div class="hist-item"><div class="hist-icon ${cls}"><i class="ti ${icon}" style="font-size:13px"></i></div><div class="hist-info"><div class="hist-title">${title}</div><div class="hist-sub">${sub}</div><div class="hist-time">${fmtTS(h.timestamp)}</div></div></div>`;
+  }).join('');
+}
+
+function addComment(){
+  const txt=document.getElementById('d-new-cmt').value.trim();if(!txt)return;
+  const card=data.columns[activeCol].find(c=>c.id===activeId);
+  card.comments.push(txt);
+  const entry={action:'comment',col:activeCol,comment:txt,timestamp:nowISO()};
+  card.history.push(entry);
+  globalHistory.unshift({...entry,cardId:card.id,cardTitle:card.title,assignee:card.assignee});
+  document.getElementById('d-new-cmt').value='';
+  renderComments(card);renderTaskHistory(card);render();autoSave();
+}
+function removeComment(idx){
+  const card=data.columns[activeCol].find(c=>c.id===activeId);
+  card.comments.splice(idx,1);renderComments(card);render();autoSave();
+}
+function toggleDelayEdit(){
+  const ed=document.getElementById('d-delay-edit');ed.style.display=ed.style.display==='none'?'block':'none';
+}
+function saveDelay(){
+  const card=data.columns[activeCol].find(c=>c.id===activeId);
+  const reason=document.getElementById('d-delay-input').value.trim();
+  card.delayReason=reason;
+  const entry={action:'delay',col:activeCol,reason,timestamp:nowISO()};
+  card.history.push(entry);
+  globalHistory.unshift({...entry,cardId:card.id,cardTitle:card.title,assignee:card.assignee});
+  document.getElementById('d-delay-text').textContent=reason||'No reason provided.';
+  document.getElementById('d-delay-edit').style.display='none';
+  renderTaskHistory(card);autoSave();showToast('Delay reason saved','ok');
+}
+function deleteCard(){
+  if(!confirm('Delete this task?'))return;
+  const card=data.columns[activeCol].find(c=>c.id===activeId);
+  globalHistory.unshift({action:'deleted',col:activeCol,cardTitle:card?.title||'',assignee:card?.assignee||'',timestamp:nowISO(),cardId:activeId});
+  data.columns[activeCol]=data.columns[activeCol].filter(c=>c.id!==activeId);
+  closeDetail();render();autoSave();showToast(`"${card?.title}" deleted`,'ok');
+}
+
+// ─── Global history modal ───
+function openHistory(){
+  histFilter='all';
+  const info=document.getElementById('hist-storage-info');
+  if(serverOnline){info.style.cssText='background:#f0fdf4;border-color:#bbf7d0;color:#166534';info.innerHTML='<i class="ti ti-database" style="font-size:14px;vertical-align:-2px;margin-right:5px"></i>Auto-writing to <strong>kanban_data.json</strong> on disk.';}
+  else{info.style.cssText='background:#fffbeb;border-color:#fde68a;color:#92400e';info.innerHTML='<i class="ti ti-alert-triangle" style="font-size:14px;vertical-align:-2px;margin-right:5px"></i>Server offline — click <strong>Save JSON</strong> to write to disk.';}
+  renderHistoryModal();
+  document.getElementById('history-overlay').classList.add('active');
+}
+function closeHistory(){document.getElementById('history-overlay').classList.remove('active')}
+function renderHistoryModal(){
+  const tabs=[{id:'all',label:'All'},{id:'created',label:'Created'},{id:'moved',label:'Moved'},{id:'comment',label:'Comments'},{id:'delay',label:'Delays'},{id:'deleted',label:'Deleted'}];
+  document.getElementById('hist-tabs').innerHTML=tabs.map(t=>`<button class="htab${histFilter===t.id?' active':''}" onclick="setHistFilter('${t.id}')">${t.label}</button>`).join('');
+  const list=globalHistory.filter(h=>histFilter==='all'||h.action===histFilter);
+  if(!list.length){document.getElementById('hist-list').innerHTML='<div class="no-hist"><i class="ti ti-inbox" style="font-size:24px;display:block;margin-bottom:8px;opacity:.4"></i>No entries</div>';return;}
+  document.getElementById('hist-list').innerHTML=list.map(h=>{
+    let icon,cls,title,sub;
+    if(h.action==='created'){icon='ti-plus';cls='h-created';title='Task created';sub=`<strong>${h.cardTitle}</strong> added to ${colLabel(h.col)}`;}
+    else if(h.action==='moved'){icon='ti-arrows-right-left';cls='h-moved';title='Status changed';sub=`<strong>${h.cardTitle}</strong>: ${colLabel(h.from)} → ${colLabel(h.col)}`;}
+    else if(h.action==='comment'){icon='ti-message';cls='h-comment';title='Comment added';sub=`On <strong>${h.cardTitle}</strong>`;}
+    else if(h.action==='delay'){icon='ti-alert-triangle';cls='h-delay';title='Delay reason updated';sub=`<strong>${h.cardTitle}</strong>`;}
+    else if(h.action==='deleted'){icon='ti-trash';cls='h-deleted';title='Task deleted';sub=`<strong>${h.cardTitle}</strong>`;}
+    else{icon='ti-edit';cls='h-created';title=h.action;sub=h.cardTitle||'';}
+    return `<div class="hist-item"><div class="hist-icon ${cls}"><i class="ti ${icon}" style="font-size:13px"></i></div><div class="hist-info"><div class="hist-title">${title}</div><div class="hist-sub">${sub}</div><div class="hist-time">${fmtTS(h.timestamp)}</div></div></div>`;
+  }).join('');
+}
+function setHistFilter(f){histFilter=f;renderHistoryModal()}
+function exportHistoryCSV(){
+  const rows=[['Timestamp','Action','Task','Assignee','Column','From','Detail']];
+  globalHistory.forEach(h=>{rows.push([h.timestamp||'',h.action||'',h.cardTitle||'',h.assignee||'',colLabel(h.col)||'',h.from?colLabel(h.from):'',h.comment||h.reason||'']);});
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kanban_history.csv';a.click();URL.revokeObjectURL(a.href);
+  showToast('History exported as CSV','ok');
+}
+
+document.getElementById('add-overlay').addEventListener('click',e=>{if(e.target.id==='add-overlay')closeAdd()});
+document.getElementById('detail-overlay').addEventListener('click',e=>{if(e.target.id==='detail-overlay')closeDetail()});
+document.getElementById('history-overlay').addEventListener('click',e=>{if(e.target.id==='history-overlay')closeHistory()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAdd();closeDetail();closeHistory()}});
+
+checkServer();
+</script>
+</body>
+</html>
